@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="eng">
+<head>
+    <meta charset="UTF-8">
+    <title>Librarian Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Reuse styles from login/register and add dashboard specific */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --background-color: #f8f9fa;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem;
+        }
+
+        .main-content {
+            padding: 2rem;
+            background-color: var(--background-color);
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-add {
+            background-color: var(--success-color);
+        }
+
+        .btn-edit {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-delete {
+            background-color: var(--danger-color);
+        }
+
+        .form-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <h2>Library Dashboard</h2>
+        <nav>
+            <a href="/librarian-dashboard">Books</a>
+            <a href="/member">Members</a>
+            <a href="/logout">Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <!-- Book Management Section -->
+        <div class="table-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3>Book List</h3>
+                <a href="/books" class="btn btn-add">
+                    <i class="fas fa-plus"></i> Add Book
+                </a>
+            </div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>ISBN</th>
+                    <th>Total Copies</th>
+                    <th>Available</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Sample Data - Replace with Thymeleaf -->
+                <tr th:each="book : ${books}">
+
+                    <td th:text="${book.title}">Sample Book</td>
+                    <td th:text="${book.author}">John Doe</td>
+                    <td th:text="${book.isbn}">123-4567890</td>
+                    <td th:text="${book.totalCopies}">10</td>
+                    <td th:text="${book.availableCopies}">5</td>
+                    <td>
+                        <a th:href="@{/books/edit/{id}(id=${book.id})}" class="btn btn-edit">Edit</a>
+                        <form th:action="@{/books/delete/{id}(id=${book.id})}" method="post"
+                              style="display: inline-block;">
+                            <button type="submit" class="btn btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Member Registration Section -->
+        <div class="form-section">
+            <h3>Register New Member</h3>
+            <form th:action="@{/register}" method="post">
+                <input type="text" name="name" placeholder="Full Name" required>
+                <input type="email" name="email" placeholder="Email" required>
+                <input type="password" name="password" placeholder="Password" required>
+                <input type="text" name="mobile" placeholder="Mobile Number">
+                <input type="text" name="address" placeholder="Address">
+                <button type="submit" class="btn btn-add">Register Member</button>
+            </form>
+        </div>
+
+        <!-- Member List Section -->
+        <div class="table-container">
+            <h3>Member List</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Borrowed Books</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="member : ${members}">
+                    <td th:text="${member.name}">Member Name</td>
+                    <td th:text="${member.email}">member@email.com</td>
+                    <td th:text="${member.mobile}">+123456789</td>
+                    <!--                    <td th:text="${member.borrowedBooks?.size() ?: 0}">2</td>-->
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

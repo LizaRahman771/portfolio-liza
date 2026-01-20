@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="eng">
+<head>
+    <meta charset="UTF-8">
+    <title>Member Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --background-color: #f8f9fa;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .book-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-borrow {
+            background-color: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-borrow:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .btn-return {
+            background-color: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .text-danger {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <header style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Welcome, <span th:text="${user?.name}">Member</span></h1>
+        <a href="/logout" style="color: var(--secondary-color); text-decoration: none;">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </header>
+
+
+    <!-- Borrowed Books Section -->
+    <!-- Debug Section -->
+    <div style="display: none;">
+        User: <span th:text="${user != null ? user.name : 'No user'}"></span>
+        Books Count: <span th:text="${books.size()}"></span>
+        Loans Count: <span th:text="${loans.size()}"></span>
+    </div>
+    <section class="current-loans">
+        <h2>Your Borrowed Books</h2>
+        <div th:if="${#lists.isEmpty(loans)}">
+            <p>No books currently borrowed</p>
+        </div>
+        <div class="book-grid">
+            <div th:each="loan : ${loans}" class="book-card">
+                <h3 th:text="${loan.book.title}">Book Title</h3>
+                <p>Borrowed Date:
+                    <span th:text="${#temporals.format(loan.borrowedDate, 'dd MMM yyyy')}"></span>
+                </p>
+                <p>Due Date:
+                    <span th:text="${#temporals.format(loan.dueDate, 'dd MMM yyyy')}"
+                          th:class="${#temporals.isBefore(loan.dueDate, T(java.time.LocalDate).now())} ? 'text-danger' : ''">
+                    </span>
+                </p>
+                <p th:if="${loan.fine > 0}" class="text-danger"
+                   th:text="'Fine: ₹' + ${#numbers.formatDecimal(loan.fine, 1, 2)}"></p>
+
+                <div th:if="${not loan.returned}">
+                    <form th:action="@{/return/{id}(id=${loan.id})}" method="post">
+                        <input type="hidden" name="_csrf" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn-return">Return Book</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Available Books Section -->
+    <section class="available-books">
+        <h2>Available Books</h2>
+        <div class="book-grid">
+            <div th:each="book : ${books}" class="book-card">
+                <h3 th:text="${book.title}">Book Title</h3>
+                <p>Author: <span th:text="${book.author}"></span></p>
+                <p>Available Copies: <span th:text="${book.availableCopies}"></span></p>
+
+                <form th:action="@{/borrow/{id}(id=${book.id})}" method="post">
+                    <input type="hidden" name="_csrf" th:value="${_csrf.token}"/>
+                    <button type="submit"
+                            class="btn-borrow"
+                            th:disabled="${book.availableCopies == 0}">
+                        Borrow
+                        <span th:if="${book.availableCopies == 0}"> (Out of Stock)</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>
